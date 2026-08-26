@@ -20,26 +20,33 @@ const pool = mysql.createPool({
 })
 
 app.get("/users", async (req,res) => {
-    const[rows] = await pool.query("SELECT * FROM users ");
-    res.json({"result": rows});
+    try{
+        const[rows] = await pool.query("SELECT * FROM users ");
+        res.json({"result": rows});
+    }
+    catch(error){
+        console.error(Error);
+        return res.status(500).json({msg: "Erro ao listar usuários!"});
+    }
+    
 });
 
 app.post("/users", async (req,res) =>{
+    try{
     const {nome,sexo} = req.body;
-
     const [ressult] = await pool.query("INSERT INTO users VALUES (null, ?, ?);",
         [nome,sexo]
-    )
-    
-    return res.status(201).json({
-        msg: "Deu bom!"
-    })
-    
+    )}
+    catch(error){
+        console.error(error)
+        return res.status(500).json({ msg: "Erro ao Criar usuário"})
+    }
 });
 
 
 
 app.delete("/users/:id", async (req, res) => {
+    try{
     // 1. Pega o ID da URL
     const idUsuario = Number( req.params.id);
 
@@ -49,26 +56,30 @@ app.delete("/users/:id", async (req, res) => {
      if(result.affectedRows != 1 ){
          return res.status(400).json({Resultado: "Usuarios não encontrado!"})
      }
-    
+    }
+    catch(error){
     // 3. Responde que deu certo
-    return res.status(200).json({Usuário: "removido"})
-   
+    return res.status(500).json({msg:"Erro ao ao deletar usuarios"})
+   }
 });
 
 
 app.patch("/users/:id", async (req,res) =>{
-    const idUsuario = Number( req.params.id);
-    const {nome,sexo} = req.body;
+    try{
+        const idUsuario = Number( req.params.id);
+        const {nome,sexo} = req.body;
     
   
-    const [uptade]  = await pool.query("UPDATE  users  SET nome = ?, sexo = ? WHERE id = ?",[nome,sexo,idUsuario]);
+        const [uptade]  = await pool.query("UPDATE  users  SET nome = ?, sexo = ? WHERE id = ?",[nome,sexo,idUsuario]);
        
-    if(uptade.affectedRows === 0  ){
+        if(uptade.affectedRows === 0  ){
          return res.status(400).json({Resultado: "Usuarios não encontrado!"})
+        }
+        return res.status(201).json({Resultado: "Usuário atualizado"})
     }
-
-    return res.status(201).json({Usuário: "Atualizado!"})
-    
+    catch(error){
+    return res.status(500).json({Usuário: " Não foi Atualizado!"})
+    }
 
 })
 
